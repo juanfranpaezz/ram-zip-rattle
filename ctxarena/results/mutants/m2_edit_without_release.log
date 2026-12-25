@@ -1,0 +1,24 @@
+   Compiling ctxarena v0.1.0 (<ctxarena>)
+    Finished `release` profile [optimized] target(s) in 1.95s
+     Running tests/fuzz.rs (<tmp>/target/release/build/ctxarena/bcefed8e42785b98/out/fuzz-bcefed8e42785b98)
+
+running 3 tests
+test toon_basic ... ok
+test fuzz_against_model ... FAILED
+test shared_prefix_is_stored_once ... ok
+
+failures:
+
+---- fuzz_against_model stdout ----
+
+thread 'fuzz_against_model' (2343045) panicked at tests/fuzz.rs:52:42:
+invariante seed 1 op 97: refcount bloque 1: 2 vs 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    fuzz_against_model
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test fuzz`

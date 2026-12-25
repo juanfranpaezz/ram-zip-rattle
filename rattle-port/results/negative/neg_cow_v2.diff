@@ -1,0 +1,12 @@
+diff -ru store/src/lib.rt neg_cow_v2/src/lib.rt
+--- store/src/lib.rt	2026-12-25 11:03:52.465310014 -0300
++++ neg_cow_v2/src/lib.rt	2026-12-25 11:42:03.409124223 -0300
+@@ -131,7 +131,7 @@
+         }
+         let q = find_free(&self.refs);
+         if q < self.refs.len() {
+-            *at_mut(&mut self.phys, q) = v;
++            *at_mut(&mut self.phys, 0) = v;
+             return q;
+         }
+         self.phys.push(v);

@@ -1,0 +1,18 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub mod Counts
+pub mod Relink
+pub mod Alloc
+pub mod Loops
+pub from Rattle.blockstore.crate.proofs.Loops use
+    impl-Store-free_all-loop-i-preserved, impl-Store-free_all-returns-clause-none_live, impl-Store-live-loop-p-preserved
+pub from Rattle.blockstore.crate.proofs.Alloc use
+    impl-Store-alloc-returns-then-q-len-clause-holds, impl-Store-alloc-returns-then-q-len-clause-keeps,
+    impl-Store-alloc-invariant_of-self-2, impl-Store-alloc-returns-clause-keeps
+pub from Rattle.blockstore.crate.proofs.Relink use impl-Store-relink-drop_ref-requires, impl-Store-relink-invariant_of-self
+
+from Rattle.core.specs.Lemmas.Auto use with_elements
+from Rattle.blockstore.crate.proofs.Counts use count_le, count_pos, count_set, view_set_ne, view_set_same, view_set_zero
+
+pub ruleset default_tactic = (with_elements, view_set_same, view_set_zero, view_set_ne, count_le)

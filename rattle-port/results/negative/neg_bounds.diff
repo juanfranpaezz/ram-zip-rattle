@@ -1,0 +1,11 @@
+diff -ru store/src/lib.rt neg_bounds/src/lib.rt
+--- store/src/lib.rt	2026-12-25 11:03:52.465310014 -0300
++++ neg_bounds/src/lib.rt	2026-12-25 11:41:56.057163808 -0300
+@@ -109,7 +109,6 @@
+ 
+     #[total]
+     pub fn read(&self, i: usize) -> u64
+-        requires { i < length self.now.slots }
+         ensures { result ≡ specs.view self.now i }
+     {
+         let m = *at(&self.slots, i);

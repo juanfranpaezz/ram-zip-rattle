@@ -1,0 +1,1 @@
+{"source": "nebius", "file": "data/nebius-00000.parquet,data/nebius-00001.parquet,data/nebius-00002.parquet,data/nebius-00003.parquet", "sessions": 1213, "prefix_bytes": 5910949, "appends": 72334, "msg_bytes": 72399835, "reads": 36167, "logical_bytes": 78310784, "trajectories": 1213, "instances": 1213, "distinct_prefixes": 1, "window": 256}

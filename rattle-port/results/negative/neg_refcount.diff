@@ -1,0 +1,12 @@
+diff -ru store/src/lib.rt neg_refcount/src/lib.rt
+--- store/src/lib.rt	2026-12-25 11:03:52.465310014 -0300
++++ neg_refcount/src/lib.rt	2026-12-25 11:41:51.645187495 -0300
+@@ -67,7 +67,7 @@
+     ensures { refs.new ≡ specs.bump refs.old m }
+ {
+     if m != 0 {
+-        *at_mut(refs, m - 1) += 1;
++        *at_mut(refs, m - 1) += 2;
+     }
+ }
+ 

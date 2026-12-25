@@ -1,0 +1,37 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //ramzip/neg_cow_v2:blockstore (1 packages loaded, 0 targets configured)
+Analyzing: target //ramzip/neg_cow_v2:blockstore (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //ramzip/neg_cow_v2:blockstore (1 packages loaded, 10 targets configured).
+ERROR: <RATTLE_TREE>/rattle/ramzip/neg_cow_v2/BUILD.bazel:4:15: Checking the theorem of //ramzip/neg_cow_v2:blockstore failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //ramzip/neg_cow_v2:blockstore) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name blockstore --output bazel-out/k8-fastbuild/bin/ramzip/neg_cow_v2/blockstore.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: as printed, the two types first differ where one has `0` (expected), right after `set known.fields_of-self.phys`, and the other has `known.find_free-q.result` (found)
+  --> ramzip/neg_cow_v2/proofs/Alloc.antt:22:44
+   |
+22 |         known.at_mut.ensures.writes_back ∙ ap (set f.phys q) known.end-value in
+   |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      the slip may lie here, or in `known.at_mut.ensures.writes_back`, which decided the implicit argument {A} of `◌∙◌`
+      expected type `set known.fields_of-self.phys 0 known.at_mut.result.new ≡ ?1 this_target known`
+      but this has type `set known.fields_of-self.phys known.find_free-q.result known.at_mut.result.new ≡ set known.fields_of-self.phys known.find_free-q.result known.args.v`
+      here `?1` is the implicit argument {c} of `◌∙◌` (introduced at 22:9)
+
+error: as printed, the two types first differ where one has `0` (expected), right after `set known.fields_of-self.phys`, and the other has `known.find_free-q.result` (found)
+  --> ramzip/neg_cow_v2/proofs/Alloc.antt:34:44
+   |
+34 |         known.at_mut.ensures.writes_back ∙ ap (set f.phys q) known.end-value in
+   |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      the slip may lie here, or in `known.at_mut.ensures.writes_back`, which decided the implicit argument {A} of `◌∙◌`
+      expected type `set known.fields_of-self.phys 0 known.at_mut.result.new ≡ ?1 this_target known`
+      but this has type `set known.fields_of-self.phys known.find_free-q.result known.at_mut.result.new ≡ set known.fields_of-self.phys known.find_free-q.result known.args.v`
+      here `?1` is the implicit argument {c} of `◌∙◌` (introduced at 34:9)
+
+found 2 errors
+INFO: Found 1 target...
+Target //ramzip/neg_cow_v2:blockstore failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.887s, Critical Path: 1.71s
+INFO: 2 processes: 6 action cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

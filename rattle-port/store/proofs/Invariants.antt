@@ -1,0 +1,35 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.blockstore.crate.given use find-given, find_free-given, impl-Store-live-given, impl-Store-free_all-given
+from Rattle.blockstore.specs use live
+from native.List use drop, get_or, length
+from std.Path use ◌≡◌
+
+abbrev pub find {𝓁} : find-given {𝓁, _}
+find = record {
+  loop-p = λ now. now.p ≤ length now.phys.now;
+  loop-p-measure = λ now. length now.phys - now.p;
+}
+
+abbrev pub find_free {𝓁} : find_free-given {𝓁, _}
+find_free = record {
+  loop-p = λ now. now.p ≤ length now.refs.now;
+  loop-p-measure = λ now. length now.refs - now.p;
+}
+
+abbrev pub impl-Store-live {𝓁} : impl-Store-live-given {𝓁, _}
+impl-Store-live = record {
+  loop-p = λ now. (now.p ≤ length now.fields_of-self.refs) × (now.n ≤ now.p)
+      × (now.n + live (drop now.p now.fields_of-self.refs) ≡ live now.fields_of-self.refs);
+  loop-p-measure = λ now. length now.fields_of-self.refs - now.p;
+}
+
+abbrev pub impl-Store-free_all {𝓁} : impl-Store-free_all-given {𝓁, _}
+impl-Store-free_all = record {
+  loop-i = λ now. (length now.self.old.slots ≡ length now.self-initial.old.slots)
+      × (now.i ≤ length now.self.old.slots)
+      × ((j : ℕ) → j < now.i → get_or now.self.old.slots j 0 ≡ 0);
+  loop-i-measure = λ now. length now.self.slots - now.i;
+}

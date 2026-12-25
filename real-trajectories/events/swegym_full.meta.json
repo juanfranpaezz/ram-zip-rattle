@@ -1,0 +1,1 @@
+{"source": "swegym", "file": "data/swegym-oh-00000.parquet", "bases": 230, "base_bytes": 685556, "forks": 1876, "fork_shared_bytes": 5584871, "sessions": 2019, "prefix_bytes": 8554503, "reads": 31280, "appends": 61109, "msg_bytes": 91320468, "logical_bytes": 105459842, "trajectories": 2019, "instances": 373, "distinct_prefixes": 1, "window": 256}

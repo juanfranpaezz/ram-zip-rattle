@@ -1,0 +1,6 @@
+{"N":200000,"json":36392410,"json_pretty":52792418,"toon":17592482,"toon_roundtrip_equal":true}
+items[200000]{id,user_name,user_email,plan,created_at,score,active,source,version}:
+  1,user_8873,user_8873@example.com,free,"2026-03-18T07:51:00Z",97.712,false,api,3
+  2,user_43865,user_43865@example.com,pro,"2026-03-09T11:04:00Z",28.312,false,api,3
+  3,user_5386,user_5386@example.com,free,"2026-06-20T23:14:00Z",56.696,true,api,3
+  4,user_42636,user_42636@example.com,team,"2026-03-19T01:12:00Z",5

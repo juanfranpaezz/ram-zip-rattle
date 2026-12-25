@@ -1,0 +1,57 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //ramzip/neg_bounds:blockstore (1 packages loaded, 0 targets configured)
+Analyzing: target //ramzip/neg_bounds:blockstore (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //ramzip/neg_bounds:blockstore (1 packages loaded, 10 targets configured).
+[7 / 9] Checking the theorem of //ramzip/neg_bounds:blockstore; 1s linux-sandbox
+ERROR: <RATTLE_TREE>/rattle/ramzip/neg_bounds/BUILD.bazel:4:15: Checking the theorem of //ramzip/neg_bounds:blockstore failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //ramzip/neg_bounds:blockstore) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name blockstore --output bazel-out/k8-fastbuild/bin/ramzip/neg_bounds/blockstore.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `impl-Store-read` has goals that its tactic doesn't prove
+   --> ramzip/neg_bounds/src/lib.rt:111:5
+    |
+111 |     pub fn read(&self, i: usize) -> u64
+    |     ^
+      this-call : ThisCall
+      args : { self : RefValue Store-Value; i : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { i : args.i < (address_space target); }
+      fields_of-self : { slots : vec-Vec-Value ℕ alloc-Global-Value; phys : vec-Vec-Value ℕ alloc-Global-Value; refs : vec-Vec-Value ℕ alloc-Global-Value; is : args.self.now ≡ Store-make-Store fields_of-self.slots fields_of-self.phys fields_of-self.refs; }
+      ranges-fields_of-self : { self-slots-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) fields_of-self.slots; self-phys-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 64)) (λ item. NoFact) fields_of-self.phys; self-refs-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) fields_of-self.refs; }
+      invariant_of-self : Store-invariant-Store-as-written fields_of-self.slots fields_of-self.phys fields_of-self.refs
+    goal at-m-requires, line 114 : ⟦index < length whole.now⟧ where whole = { now = fields_of-self.slots; }, index = args.i
+      at-m : { result : RefValue ℕ; ensures : { value : ⟦specs.vec.HasAt whole.now index result.now⟧ where whole = { now = fields_of-self.slots; }, index = args.i, result = at-m.result; }; range : at-m.result.now < (address_space target); }
+      if-m-eq0 : { is : ¬ (at-m.result.now ≡ 0); }
+    goal at-requires, line 115 : ⟦index < length whole.now⟧ where whole = { now = fields_of-self.phys; }, index = at-m.result.now - 1
+      -- no longer known: if-m-eq0
+      if-m-eq0 : { value : ℕ; branch :
+      | inl way
+        if-m-eq0 : { is : at-m.result.now ≡ 0; }
+        value-is : if-m-eq0.value ≡ 0
+      | inr way
+        if-m-eq0 : { is : ¬ (at-m.result.now ≡ 0); }
+        at : { result : RefValue ℕ; ensures : { value : ⟦specs.vec.HasAt whole.now index result.now⟧ where whole = { now = fields_of-self.phys; }, index = at-m.result.now - 1, result = at.result; }; range : at.result.now < (2 ^ 64); }
+        value-is : if-m-eq0.value ≡ at.result.now
+      }
+      ranges-if-m-eq0 : { value : if-m-eq0.value < (2 ^ 64); }
+    goal returns, line 115 : ⟦result ≡ specs.view self.now i⟧ where self = args.self, i = args.i, result = if-m-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.blockstore.crate.needs use impl-Store-read-at-m-requires-goal
+      pub impl-Store-read-at-m-requires {𝓁} : impl-Store-read-at-m-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      impl-Store-read-at-m-requires known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //ramzip/neg_bounds:blockstore failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.572s, Critical Path: 2.41s
+INFO: 2 processes: 6 action cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

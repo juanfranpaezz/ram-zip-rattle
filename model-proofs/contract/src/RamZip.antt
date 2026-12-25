@@ -1,0 +1,35 @@
+-- Modelo de especificacion del almacen RAM-ZIP (dedup + copy-on-write por bloque).
+-- table : bloque logico -> id fisico ; heap : id fisico -> contenido del bloque (B cualquiera)
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb
+from std.Bool use cond
+from std.Path use ◌≡◌
+from std.Logic use ◌≢◌
+
+abbrev pub upd : {B : Type 0} → (ℕ → B) → ℕ → B → ℕ → B
+upd g k v x = cond (eqb x k) v (g x)
+
+abbrev pub read : {B : Type 0} → (ℕ → ℕ) → (ℕ → B) → ℕ → B
+read t h lb = h (t lb)
+
+-- Escritura con bloque nuevo f (no deduplicado): CoW, nunca se pisa un bloque fisico existente
+-- 1) leer lo que se escribio devuelve exactamente eso
+pub read-write-fresh : {B : Type 0} (t : ℕ → ℕ) (h : ℕ → B) (lb f : ℕ) (b : B) →
+  read (upd t lb f) (upd h f b) lb ≡ b
+read-write-fresh t h lb f b = grind_qf
+
+-- 2) aislamiento: cualquier otro bloque logico que no apuntaba a f queda igual
+pub write-fresh-isolated : {B : Type 0} (t : ℕ → ℕ) (h : ℕ → B) (lb f : ℕ) (b : B) (lb' : ℕ) →
+  lb' ≢ lb → t lb' ≢ f → read (upd t lb f) (upd h f b) lb' ≡ read t h lb'
+write-fresh-isolated t h lb f b lb' ne fresh = grind_qf
+
+-- Escritura deduplicada: el bloque b ya existe en el id i (hit del indice hash)
+-- 3) leer devuelve b
+pub read-write-dedup : {B : Type 0} (t : ℕ → ℕ) (h : ℕ → B) (lb i : ℕ) (b : B) →
+  h i ≡ b → read (upd t lb i) h lb ≡ b
+read-write-dedup t h lb i b hit = grind_qf
+
+-- 4) el resto no cambia, sin ninguna hipotesis extra (el heap no se toca)
+pub write-dedup-isolated : {B : Type 0} (t : ℕ → ℕ) (h : ℕ → B) (lb i lb' : ℕ) →
+  lb' ≢ lb → read (upd t lb i) h lb' ≡ read t h lb'
+write-dedup-isolated t h lb i lb' ne = grind_qf

@@ -1,0 +1,34 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //ramzip/neg_leak_v2:blockstore (1 packages loaded, 0 targets configured)
+Analyzing: target //ramzip/neg_leak_v2:blockstore (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //ramzip/neg_leak_v2:blockstore (1 packages loaded, 10 targets configured).
+ERROR: <RATTLE_TREE>/rattle/ramzip/neg_leak_v2/BUILD.bazel:4:15: Checking the theorem of //ramzip/neg_leak_v2:blockstore failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //ramzip/neg_leak_v2:blockstore) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name blockstore --output bazel-out/k8-fastbuild/bin/ramzip/neg_leak_v2/blockstore.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: computed as far as they go, the two types first differ where one has `known.args.m` (expected) and the other has `known.at-old.result.now` (found)
+  --> ramzip/neg_leak_v2/proofs/Relink.antt:20:5
+   |
+20 |     coe 1 0 (t. (eo t) ≢ 0 → ((eo t) - 1 < length (eb t)) × (1 ≤ get_or (eb t) ((eo t) - 1) 0))
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      expected type `drop_ref-requires-as-written {𝓁} record {} known.this-call record {old = known.borrow-take_ref.new; new = known.borrow-drop_ref.new} known.args.m`
+      but this has type `known.at-old.result.now ≢ 0 → known.at-old.result.now - 1 < length known.borrow-take_ref.new × 1 ≤ get_or known.borrow-take_ref.new (known.at-old.result.now - 1) 0`
+      `length known.borrow-take_ref.new` computes no further: `length` matches on `known.borrow-take_ref.new`; `get_or known.borrow-take_ref.new (known.at-old.result.now - 1) 0`
+      computes no further: `get_or` matches on `known.borrow-take_ref.new`
+      (to paste this, add: from Prim.Native.Nat use suc; from Rattle.blockstore.crate.contracts use drop_ref-requires-as-written)
+
+error: on the face `t = 0` this λ's body is `unbump known.borrow-take_ref.new known.at-old.result.now`, but the extension (path) type requires `unbump known.borrow-take_ref.new known.args.m` there
+  --> ramzip/neg_leak_v2/proofs/Relink.antt:34:46
+   |
+34 |         known.drop_ref.ensures.value ∙ (λ t. unbump (eb t) (eo t)) in
+   |                                              ^^^^^^^^^^^^^^^^^^^
+
+found 2 errors
+INFO: Found 1 target...
+Target //ramzip/neg_leak_v2:blockstore failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.875s, Critical Path: 1.69s
+INFO: 2 processes: 6 action cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

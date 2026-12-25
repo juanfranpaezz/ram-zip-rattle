@@ -1,0 +1,161 @@
+-- Lemas puros sobre listas: conteo de referencias y valor de un bloque logico.
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.blockstore.specs use bump, count, live, unbump, value_at
+from native.Bool use eqb
+from native.List use drop, get_or-eq_default, get_or-append, get_or-append_right, length-append, elements, get_elem?, get_elem?-eq-get_or, get_or, get_or-set-ne, get_or-set_same, length, length-set, lengths, set
+from std.Option use some, some-injective
+from std.Bool use cond
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Logic use ◌≢◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub count_le : (x : ℕ) (l : List ℕ) → count x l ≤ length l
+count_le x [] = omega
+count_le x (y ∷ rest) = let h = count_le x rest in grind_qf
+
+pub count_set : (x : ℕ) (l : List ℕ) (i y : ℕ) → i < length l
+    → count x (set l i y) + cond (eqb x (get_or l i 0)) 1 0 ≡ count x l + cond (eqb x y) 1 0
+count_set x [] i y h = absurd omega
+count_set x (z ∷ rest) zero y h = omega
+count_set x (z ∷ rest) (suc i) y h = let ih = count_set x rest i y omega in omega
+
+pub count_pos : (x : ℕ) (l : List ℕ) (i : ℕ) → i < length l → get_or l i 0 ≡ x → 1 ≤ count x l
+count_pos x [] i h e = absurd omega
+count_pos x (z ∷ rest) zero h e = grind_qf
+count_pos x (z ∷ rest) (suc i) h e = let ih = count_pos x rest i omega e in omega
+
+pub view_set_same : (S P : List ℕ) (i p : ℕ) → i < length S → value_at (set S i (p + 1)) P i ≡ get_or P p 0
+view_set_same S P i p h = grind (get_or-set_same S i (p + 1) 0 h)
+
+pub view_set_zero : (S P : List ℕ) (i : ℕ) → i < length S → value_at (set S i 0) P i ≡ 0
+view_set_zero S P i h = grind (get_or-set_same S i 0 0 h)
+
+pub view_set_ne : (S P : List ℕ) (i j m : ℕ) → j ≢ i → value_at (set S i m) P j ≡ value_at S P j
+view_set_ne S P i j m ne =
+    ap (λ x. cond (eqb x 0) 0 (get_or P (x - 1) 0)) (get_or-set-ne S i j m 0 (λ e. ne (sym e)))
+
+pub at_is : (l : List ℕ) (n x : ℕ) → n < length l → get_elem? l n ≡ some x → x ≡ get_or l n 0
+at_is l n x h e = some-injective x (get_or l n 0) (sym e ∙ get_elem?-eq-get_or l 0 h)
+
+pub ind_le_count : (l : List ℕ) (i x : ℕ) → i < length l → cond (eqb x (get_or l i 0)) 1 0 ≤ count x l
+ind_le_count [] i x h = absurd omega
+ind_le_count (z ∷ rest) zero x h = grind_qf
+ind_le_count (z ∷ rest) (suc i) x h = let ih = ind_le_count rest i x omega in omega
+
+pub length_bump : (R : List ℕ) (m : ℕ) → length (bump R m) ≡ length R
+length_bump R m = grind (length-set R (m - 1) (get_or R (m - 1) 0 + 1))
+
+pub length_unbump : (R : List ℕ) (o : ℕ) → length (unbump R o) ≡ length R
+length_unbump R o = grind (length-set R (o - 1) (get_or R (o - 1) 0 - 1))
+
+pub get_bump : (R : List ℕ) (m p : ℕ) → p < length R
+    → get_or (bump R m) p 0 ≡ get_or R p 0 + cond (eqb (p + 1) m) 1 0
+get_bump R zero p h = grind
+get_bump R (suc k) p h = grind elements
+
+pub get_unbump : (R : List ℕ) (o p : ℕ) → p < length R
+    → get_or (unbump R o) p 0 ≡ get_or R p 0 - cond (eqb (p + 1) o) 1 0
+get_unbump R zero p h = grind
+get_unbump R (suc k) p h = grind elements
+
+-- El refcount de cada fisico, despues de enlazar el logico i con m, sigue siendo su numero de referencias.
+pub counted_after : (S P R : List ℕ) (i m : ℕ) → i < length S → length R ≡ length P
+    → ((p : ℕ) → p < length P → get_or R p 0 ≡ count (p + 1) S)
+    → (p : ℕ) → p < length P
+    → get_or (unbump (bump R m) (get_or S i 0)) p 0 ≡ count (p + 1) (set S i m)
+counted_after S P R i m hS len cnt p hp =
+    let b = get_bump R m p omega in
+    let lb = length_bump R m in
+    let u = get_unbump (bump R m) (get_or S i 0) p omega in
+    let c = count_set (p + 1) S i m hS in
+    let r = cnt p hp in
+    let pos = ind_le_count S i (p + 1) hS in
+    omega
+
+-- Antes de restar la referencia vieja, el fisico viejo tiene al menos una.
+pub drop_ok : (S P R : List ℕ) (i m : ℕ) → i < length S → length R ≡ length P
+    → ((j : ℕ) → j < length S → get_or S j 0 ≤ length P)
+    → ((p : ℕ) → p < length P → get_or R p 0 ≡ count (p + 1) S)
+    → get_or S i 0 ≢ 0
+    → (get_or S i 0 - 1 < length (bump R m)) × (1 ≤ get_or (bump R m) (get_or S i 0 - 1) 0)
+drop_ok S P R i m hS len inr cnt nz =
+    let ir = inr i hS in
+    let lb = length_bump R m in
+    let b = get_bump R m (get_or S i 0 - 1) omega in
+    let r = cnt (get_or S i 0 - 1) omega in
+    let same : count (get_or S i 0 - 1 + 1) S ≡ count (get_or S i 0) S = ap (λ x. count x S) omega in
+    let pos = count_pos (get_or S i 0) S i hS refl in
+    (omega, omega)
+
+pub in_range_after : (S P : List ℕ) (i m : ℕ) → i < length S → m ≤ length P
+    → ((j : ℕ) → j < length S → get_or S j 0 ≤ length P)
+    → (j : ℕ) → j < length (set S i m) → get_or (set S i m) j 0 ≤ length P
+in_range_after S P i m hS hm inr j hj =
+    let l = length-set S i m in
+    grind (get_or-set_same S i m 0 hS, get_or-set-ne S i j m 0, inr j)
+
+pub count_zero_ne : (x : ℕ) (S : List ℕ) (j : ℕ) → x ≢ 0 → count x S ≡ 0 → get_or S j 0 ≢ x
+count_zero_ne x [] j nz c = λ e. nz (sym e)
+count_zero_ne x (z ∷ rest) zero nz c = λ e. let h = ind_le_count (z ∷ rest) zero x omega in grind_qf
+count_zero_ne x (z ∷ rest) (suc j) nz c = count_zero_ne x rest j nz omega
+
+pub count_above : (S : List ℕ) (n : ℕ) → ((j : ℕ) → j < length S → get_or S j 0 ≤ n) → count (suc n) S ≡ 0
+count_above [] n h = refl
+count_above (z ∷ rest) n h =
+    let here = h zero omega in
+    let ih = count_above rest n (λ j hj. h (suc j) omega) in
+    grind_qf
+
+-- Reusar un fisico sin referencias no cambia ningun logico.
+pub reuse_keeps : (S P R : List ℕ) (q v : ℕ) → length R ≡ length P
+    → ((p : ℕ) → p < length P → get_or R p 0 ≡ count (p + 1) S)
+    → q < length P → get_or R q 0 ≡ 0
+    → (j : ℕ) → value_at S (set P q v) j ≡ value_at S P j
+reuse_keeps S P R q v len cnt hq free j =
+    let c = cnt q hq in
+    let ne = count_zero_ne (q + 1) S j (λ e. omega) omega in
+    grind (get_or-set-ne P q (get_or S j 0 - 1) v 0)
+
+-- Agregar un fisico al final no cambia ningun logico.
+pub push_keeps : (S P : List ℕ) (v : ℕ)
+    → ((j : ℕ) → j < length S → get_or S j 0 ≤ length P)
+    → (j : ℕ) → value_at S (P ++ [ v ]) j ≡ value_at S P j
+push_keeps S P v inr j = grind (inr j, get_or-append P [ v ] 0 (get_or S j 0 - 1), get_or-eq_default S 0 {n = j})
+
+pub push_counted : (S P R : List ℕ) (v : ℕ) → length R ≡ length P
+    → ((j : ℕ) → j < length S → get_or S j 0 ≤ length P)
+    → ((p : ℕ) → p < length P → get_or R p 0 ≡ count (p + 1) S)
+    → (p : ℕ) → p < length (P ++ [ v ]) → get_or (R ++ [ 0 ]) p 0 ≡ count (p + 1) S
+push_counted S P R v len inr cnt p hp =
+    let lp = length-append P [ v ] in
+    let top = count_above S (length P) inr in
+    grind (cnt p, get_or-append R [ 0 ] 0 p, get_or-append_right R [ 0 ] 0 p)
+
+pub zero_after : (S : List ℕ) (i j : ℕ) → i < length S → ((k : ℕ) → k < i → get_or S k 0 ≡ 0)
+    → j < i + 1 → get_or (set S i 0) j 0 ≡ 0
+zero_after S i j h before hj = grind (get_or-set_same S i 0 0 h, get_or-set-ne S i j 0 0, before j)
+
+pub live_all_zero : (R : List ℕ) → ((p : ℕ) → p < length R → get_or R p 0 ≡ 0) → live R ≡ 0
+live_all_zero [] h = refl
+live_all_zero (r ∷ rest) h =
+    let h0 = h zero omega in
+    let ih = live_all_zero rest (λ p hp. h (suc p) omega) in
+    grind_qf
+
+-- Si ningun logico apunta a nada, no queda ningun fisico vivo.
+pub live_zero : (S P R : List ℕ) → length R ≡ length P
+    → ((p : ℕ) → p < length P → get_or R p 0 ≡ count (p + 1) S)
+    → ((j : ℕ) → j < length S → get_or S j 0 ≡ 0)
+    → live R ≡ 0
+live_zero S P R len cnt zeros = live_all_zero R (λ p hp.
+    let c = cnt p omega in
+    let z = count_above S p (λ j hj. let e = zeros j hj in omega) in
+    let sp : p + 1 ≡ suc p = omega in
+    let e : count (p + 1) S ≡ count (suc p) S = ap (λ k. count k S) sp in
+    omega)
+
+pub live_drop : (R : List ℕ) (p : ℕ) → p < length R
+    → live (drop p R) ≡ cond (eqb (get_or R p 0) 0) 0 1 + live (drop (suc p) R)
+live_drop [] p h = absurd omega
+live_drop (r ∷ rest) zero h = refl
+live_drop (r ∷ rest) (suc p) h = live_drop rest p omega

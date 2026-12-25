@@ -1,0 +1,26 @@
+# build outputs
+target/
+bazel-*
+node_modules/
+*.whl
+wheels/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# toolchains kept outside the repo
+toolchain/
+
+# datasets and generated data (download / regenerate, see README)
+/data/
+prototype/data/
+real-trajectories/data/*
+!real-trajectories/data/SHA256SUMS
+real-trajectories/events/*.jsonl
+
+# local copies of the Rattle repository (Anthropic, Apache-2.0), not redistributed here
+rattle/
+rattle-port/tree/

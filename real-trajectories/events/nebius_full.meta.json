@@ -1,0 +1,1 @@
+{"source": "nebius", "file": "data/nebius-00000.parquet", "bases": 291, "base_bytes": 1239754, "forks": 5830, "fork_shared_bytes": 24550116, "sessions": 6670, "prefix_bytes": 32502910, "reads": 174815, "appends": 343801, "msg_bytes": 331863649, "logical_bytes": 388916675, "trajectories": 6670, "instances": 307, "distinct_prefixes": 1, "window": 256}

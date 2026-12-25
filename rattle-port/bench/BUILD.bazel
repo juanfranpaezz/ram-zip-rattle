@@ -1,0 +1,12 @@
+load("//bazel:rules.bzl", "rattle_binary")
+
+# El programa de prueba no lleva pruebas propias: es codigo de medicion. El almacen se prueba en //ramzip/store.
+rattle_binary(
+    name = "bench",
+    o3 = True,
+    proved = False,
+    deps = [
+        "//library/std",
+        "//ramzip/store:blockstore",
+    ],
+)

@@ -1,0 +1,22 @@
+[package]
+name = "ctxarena"
+version = "0.1.0"
+edition = "2021"
+description = "Arena de contextos de agentes en RAM: CDC + dedup + zstd/lz4 por bloque + copy-on-write"
+
+[lib]
+name = "ctxarena"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+lz4_flex = "0.11"
+zstd = "0.13"
+blake3 = "1.5"
+serde_json = { version = "1", features = ["preserve_order"] }
+pyo3 = { version = "0.23", features = ["extension-module", "abi3-py39"], optional = true }
+
+[features]
+python = ["dep:pyo3"]
+
+[profile.release]
+opt-level = 3

@@ -1,0 +1,49 @@
+-- Vocabulario de los contratos del almacen.
+from Prim.Native.Nat use ℕ, suc, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use eqb
+from native.List use get_or, length, set
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌
+
+-- Cuantas entradas de la lista valen x.
+abbrev pub count : ℕ → List ℕ → ℕ
+count _ [] = 0
+count x (y ∷ rest) = cond (eqb x y) 1 0 + count x rest
+
+-- Cuantos bloques fisicos estan vivos (refcount distinto de 0).
+abbrev pub live : List ℕ → ℕ
+live [] = 0
+live (r ∷ rest) = cond (eqb r 0) 0 1 + live rest
+
+-- El valor del bloque logico j: 0 si esta vacio, si no el contenido del fisico al que apunta.
+abbrev pub value_at : List ℕ → List ℕ → ℕ → ℕ
+value_at slots phys j = cond (eqb (get_or slots j 0) 0) 0 (get_or phys (get_or slots j 0 - 1) 0)
+
+pub record State : Type 0 where
+  pub slots : List ℕ
+  pub phys : List ℕ
+  pub refs : List ℕ
+
+abbrev pub state : List ℕ → List ℕ → List ℕ → State
+state m d r = record { slots = m; phys = d; refs = r }
+
+abbrev pub empty : State
+empty = record { slots = []; phys = []; refs = [] }
+
+abbrev pub view : State → ℕ → ℕ
+view s j = value_at s.slots s.phys j
+
+abbrev pub blocks : State → ℕ
+blocks s = length s.slots
+
+-- Una referencia mas al fisico m-1 (nada si m es 0).
+abbrev pub bump : List ℕ → ℕ → List ℕ
+bump r m = cond (eqb m 0) r (set r (m - 1) (get_or r (m - 1) 0 + 1))
+
+-- Una referencia menos al fisico o-1 (nada si o es 0).
+abbrev pub unbump : List ℕ → ℕ → List ℕ
+unbump r o = cond (eqb o 0) r (set r (o - 1) (get_or r (o - 1) 0 - 1))
+
+abbrev pub live_blocks : State → ℕ
+live_blocks s = live s.refs

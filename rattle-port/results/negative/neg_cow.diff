@@ -1,0 +1,12 @@
+diff -ru store/src/lib.rt neg_cow/src/lib.rt
+--- store/src/lib.rt	2026-12-25 11:03:52.465310014 -0300
++++ neg_cow/src/lib.rt	2026-12-25 11:41:54.045174616 -0300
+@@ -52,7 +52,7 @@
+ {
+     let mut p = 0;
+     while p < refs.len() {
+-        if *at(refs, p) == 0 {
++        if *at(refs, p) != 0 {
+             return p;
+         }
+         p += 1;

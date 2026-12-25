@@ -1,0 +1,62 @@
+-- Los loops de free_all y live.
+from RattleGenerated.Prelude use ThisTarget
+mod Loops ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, suc, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.blockstore.crate.needs use
+    impl-Store-free_all-loop-i-preserved-goal, impl-Store-free_all-returns-clause-none_live-goal,
+    impl-Store-live-loop-p-preserved-goal
+from Rattle.blockstore.crate.proofs.Counts use at_is, live_drop, live_zero, zero_after
+from Rattle.blockstore.specs use live
+from native.List use drop, get_or, length, length-set, set
+from std.Logic use inl, inr
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub impl-Store-free_all-loop-i-preserved {𝓁} : impl-Store-free_all-loop-i-preserved-goal {𝓁}
+impl-Store-free_all-loop-i-preserved known =
+    let L = known.loop-i in
+    let inv = L.invariant in
+    let eS : known.borrow-relink.new.slots ≡ set L.self.slots L.i 0 = known.relink.ensures.slots in
+    let lset = length-set L.self.slots L.i 0 in
+    let le = ap length eS ∙ lset in
+    let lf : length L.self.slots ≡ length known.fields_of-self.slots = ap (λ s. length s.slots) known.fields_of-self.is in
+    let t = known.loop-i-test.is in
+    let lv = known.len.ensures.value in
+    let ii = known.i.is in
+    let hl : L.i < length L.self.slots = omega in
+    let a = inv.0 in
+    let b = inv.1 in
+    (le ∙ inv.0, omega, λ j hj. ap (λ X. get_or X j 0) eS ∙ zero_after L.self.slots L.i j hl inv.2 omega)
+
+pub impl-Store-free_all-returns-clause-none_live {𝓁} : impl-Store-free_all-returns-clause-none_live-goal {𝓁}
+impl-Store-free_all-returns-clause-none_live known =
+    let L = known.loop-i in
+    let f = known.fields_of-self in
+    let fi = known.invariant_of-self in
+    let lf : length L.self.slots ≡ length f.slots = ap (λ s. length s.slots) f.is in
+    let t = known.loop-i-test.is in
+    let lv = known.len.ensures.value in
+    let zeros : (j : ℕ) → j < length f.slots → get_or f.slots j 0 ≡ 0 = λ j hj.
+        sym (ap (λ s. get_or s.slots j 0) f.is) ∙ L.invariant.2 j omega in
+    ap (λ s. live s.refs) (known.end-self ∙ f.is) ∙ live_zero f.slots f.phys f.refs fi.same_len fi.counted zeros
+
+pub impl-Store-live-loop-p-preserved {𝓁} : impl-Store-live-loop-p-preserved-goal {𝓁}
+impl-Store-live-loop-p-preserved known =
+    let L = known.loop-p in
+    let R = known.fields_of-self.refs in
+    let t = known.loop-p-test.is in
+    let lv = known.len.ensures.value in
+    let pp = known.p.is in
+    let hp : L.p < length R = omega in
+    let ea : known.at.result.now ≡ get_or R L.p 0 = at_is R L.p known.at.result.now hp known.at.ensures.value in
+    let ld = live_drop R L.p hp in
+    let sp : suc L.p ≡ known.p.result = omega in
+    let ed : drop (suc L.p) R ≡ drop known.p.result R = ap (λ k. drop k R) sp in
+    let inv = L.invariant in
+    let i0 = inv.0 in
+    let i1 = inv.1 in
+    let i2 = inv.2 in
+    elim known.if-at-ne0.branch [
+      inl way ↦ (omega, let e = way.n-is in let e2 = way.n.is in omega, grind_qf (ap live ed))
+    | inr way ↦ (omega, let e = way.n-is in omega, grind_qf (ap live ed))
+    ]

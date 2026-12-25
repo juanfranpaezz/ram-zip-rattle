@@ -1,0 +1,63 @@
+-- alloc: reusar un fisico libre o agregar uno nuevo no cambia ningun logico ni rompe los refcounts.
+from RattleGenerated.Prelude use ThisTarget
+mod Alloc ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.blockstore.crate.needs use
+    impl-Store-alloc-returns-then-q-len-clause-holds-goal, impl-Store-alloc-returns-then-q-len-clause-keeps-goal,
+    impl-Store-alloc-invariant_of-self-2-goal, impl-Store-alloc-returns-clause-keeps-goal
+from Rattle.blockstore.crate.proofs.Counts use push_counted, push_keeps, reuse_keeps
+from Rattle.blockstore.specs use count, value_at
+from native.List use get_or, get_or-set_same, length, length-append, set
+from std.List use List, [], ◌∷◌, ◌++◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub impl-Store-alloc-returns-then-q-len-clause-holds {𝓁} : impl-Store-alloc-returns-then-q-len-clause-holds-goal {𝓁}
+impl-Store-alloc-returns-then-q-len-clause-holds known =
+    let f = known.fields_of-self in
+    let q = known.find_free-q.result in
+    let hq : q < length f.phys = let a = known.if-q-len.is in let b = known.len-2.ensures.value in
+        let c = known.invariant_of-self.same_len in omega in
+    let eA : known.borrow-at_mut.new ≡ set f.phys q known.args.v =
+        known.at_mut.ensures.writes_back ∙ ap (set f.phys q) known.end-value in
+    ap (λ s. get_or s.phys q 0) known.end-self ∙ ap (λ X. get_or X q 0) eA ∙ get_or-set_same f.phys q known.args.v 0 hq
+
+pub impl-Store-alloc-returns-then-q-len-clause-keeps {𝓁} : impl-Store-alloc-returns-then-q-len-clause-keeps-goal {𝓁}
+impl-Store-alloc-returns-then-q-len-clause-keeps known =
+    let f = known.fields_of-self in
+    let inv = known.invariant_of-self in
+    let q = known.find_free-q.result in
+    let hr : q < length f.refs = let a = known.if-q-len.is in let b = known.len-2.ensures.value in omega in
+    let hq : q < length f.phys = let c = inv.same_len in omega in
+    let free : get_or f.refs q 0 ≡ 0 = known.find_free-q.ensures.found hr in
+    let eA : known.borrow-at_mut.new ≡ set f.phys q known.args.v =
+        known.at_mut.ensures.writes_back ∙ ap (set f.phys q) known.end-value in
+    λ j. ap (λ s. value_at s.slots s.phys j) known.end-self ∙ ap (λ X. value_at f.slots X j) eA
+      ∙ reuse_keeps f.slots f.phys f.refs q known.args.v inv.same_len inv.counted hq free j
+      ∙ sym (ap (λ s. value_at s.slots s.phys j) f.is)
+
+pub impl-Store-alloc-invariant_of-self-2 {𝓁} : impl-Store-alloc-invariant_of-self-2-goal {𝓁}
+impl-Store-alloc-invariant_of-self-2 known =
+    let f = known.fields_of-self in
+    let inv = known.invariant_of-self in
+    let eB : known.borrow-push.new ≡ f.phys ++ [ known.args.v ] = known.push.ensures.value in
+    let eC : known.borrow-push-2.new ≡ f.refs ++ [ 0 ] = known.push-2.ensures.value in
+    let l1 = ap length eC ∙ length-append f.refs [ 0 ] in
+    let l2 = ap length eB ∙ length-append f.phys [ known.args.v ] in
+    let sl = inv.same_len in
+    record {
+      same_len = omega;
+      in_range = λ j hj. let h = inv.in_range j hj in omega;
+      counted = coe 1 0 (t. (p : ℕ) → p < length (eB t) → get_or (eC t) p 0 ≡ count (p + 1) f.slots)
+          (push_counted f.slots f.phys f.refs known.args.v inv.same_len inv.in_range inv.counted);
+      small = inv.small;
+    }
+
+pub impl-Store-alloc-returns-clause-keeps {𝓁} : impl-Store-alloc-returns-clause-keeps-goal {𝓁}
+impl-Store-alloc-returns-clause-keeps known =
+    let f = known.fields_of-self in
+    let inv = known.invariant_of-self in
+    let eB : known.borrow-push.new ≡ f.phys ++ [ known.args.v ] = known.push.ensures.value in
+    λ j. ap (λ s. value_at s.slots s.phys j) known.end-self ∙ ap (λ X. value_at f.slots X j) eB
+      ∙ push_keeps f.slots f.phys known.args.v inv.in_range j
+      ∙ sym (ap (λ s. value_at s.slots s.phys j) f.is)

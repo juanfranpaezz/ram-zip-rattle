@@ -1,0 +1,7 @@
+mejor: {'block_size': 4096, 'cdc': True, 'codec': 'zstd3', 'dedup': True, 'cache_mb': 0.0}
+zstd3  cdc4096  ratio 3.42 p99 180us ok=True
+zstd1  cdc4096  ratio 3.38 p99 180us ok=True
+zstd3  cdc2048  ratio 3.35 p99 216us ok=True
+zstd1  cdc2048  ratio 3.31 p99 266us ok=True
+zstd3  fix4096  ratio 3.10 p99 233us ok=True
+candidatos: 18 cumplen SLO: 18

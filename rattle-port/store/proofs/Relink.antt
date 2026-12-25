@@ -1,0 +1,49 @@
+-- Los refcounts despues de relink.
+from RattleGenerated.Prelude use ThisTarget
+mod Relink ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.blockstore.crate.needs use impl-Store-relink-drop_ref-requires-goal, impl-Store-relink-invariant_of-self-goal
+from Rattle.blockstore.crate.proofs.Counts use at_is, counted_after, drop_ok, in_range_after, length_bump, length_unbump
+from Rattle.blockstore.specs use bump, count, unbump
+from native.List use get_or, length, length-set, set
+from std.Logic use ◌≢◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub impl-Store-relink-drop_ref-requires {𝓁} : impl-Store-relink-drop_ref-requires-goal {𝓁}
+impl-Store-relink-drop_ref-requires known =
+    let f = known.fields_of-self in
+    let inv = known.invariant_of-self in
+    let hS : known.args.i < length f.slots = subst (λ s. known.args.i < length s.slots) f.is known.requires.in_slots in
+    let eo : known.at-old.result.now ≡ get_or f.slots known.args.i 0 = at_is f.slots known.args.i known.at-old.result.now hS known.at-old.ensures.value in
+    let eb : known.borrow-take_ref.new ≡ bump f.refs known.args.m = known.take_ref.ensures.value in
+    coe 1 0 (t. (eo t) ≢ 0 → ((eo t) - 1 < length (eb t)) × (1 ≤ get_or (eb t) ((eo t) - 1) 0))
+      (drop_ok f.slots f.phys f.refs known.args.i known.args.m hS inv.same_len inv.in_range inv.counted)
+
+pub impl-Store-relink-invariant_of-self {𝓁} : impl-Store-relink-invariant_of-self-goal {𝓁}
+impl-Store-relink-invariant_of-self known =
+    let f = known.fields_of-self in
+    let inv = known.invariant_of-self in
+    let hS : known.args.i < length f.slots = subst (λ s. known.args.i < length s.slots) f.is known.requires.in_slots in
+    let hm : known.args.m ≤ length f.phys = subst (λ s. known.args.m ≤ length s.phys) f.is known.requires.in_phys in
+    let eo : known.at-old.result.now ≡ get_or f.slots known.args.i 0 = at_is f.slots known.args.i known.at-old.result.now hS known.at-old.ensures.value in
+    let eb : known.borrow-take_ref.new ≡ bump f.refs known.args.m = known.take_ref.ensures.value in
+    let eS : known.borrow-at_mut.new ≡ set f.slots known.args.i known.args.m =
+        known.at_mut.ensures.writes_back ∙ ap (set f.slots known.args.i) known.end-value in
+    let eR : known.borrow-drop_ref.new ≡ unbump (bump f.refs known.args.m) (get_or f.slots known.args.i 0) =
+        known.drop_ref.ensures.value ∙ (λ t. unbump (eb t) (eo t)) in
+    let S2 = set f.slots known.args.i known.args.m in
+    let R2 = unbump (bump f.refs known.args.m) (get_or f.slots known.args.i 0) in
+    let lS = length-set f.slots known.args.i known.args.m in
+    let lR = length_unbump (bump f.refs known.args.m) (get_or f.slots known.args.i 0) in
+    let lB = length_bump f.refs known.args.m in
+    let sm = inv.small in
+    let sl = inv.same_len in
+    record {
+      same_len = ap length eR ∙ lR ∙ lB ∙ sl;
+      in_range = subst (λ X. (j : ℕ) → j < length X → get_or X j 0 ≤ length f.phys) (sym eS)
+          (in_range_after f.slots f.phys known.args.i known.args.m hS hm inv.in_range);
+      counted = coe 1 0 (t. (p : ℕ) → p < length f.phys → get_or (eR t) p 0 ≡ count (p + 1) (eS t))
+          (counted_after f.slots f.phys f.refs known.args.i known.args.m hS inv.same_len inv.counted);
+      small = subst (λ X. length X < 4294967296) (sym eS) omega;
+    }

@@ -1,0 +1,5 @@
+src/Lib.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes
+src/RamZip.antt: 6 declaration(s) admitted, 0 rejected, 0 with holes
+antt-project.json: library `ramzip`: 2 module(s), 6 declaration(s) admitted, 0 not, with 10 module(s) of its dependencies (10 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 19 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 2 module(s), 6 declaration(s) admitted, 0 not, in 0.36 s
+exit=0

@@ -1,0 +1,56 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //ramzip/ctl_no_relink_proof:blockstore (1 packages loaded, 0 targets configured)
+Analyzing: target //ramzip/ctl_no_relink_proof:blockstore (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //ramzip/ctl_no_relink_proof:blockstore (1 packages loaded, 9 targets configured).
+[7 / 9] Checking the theorem of //ramzip/ctl_no_relink_proof:blockstore; 1s linux-sandbox
+ERROR: <RATTLE_TREE>/rattle/ramzip/ctl_no_relink_proof/BUILD.bazel:4:15: Checking the theorem of //ramzip/ctl_no_relink_proof:blockstore failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //ramzip/ctl_no_relink_proof:blockstore) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name blockstore --output bazel-out/k8-fastbuild/bin/ramzip/ctl_no_relink_proof/blockstore.theorem --threads 12 --logic-hashes ... (remaining 117 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `impl-Store-relink` has goals that its tactic doesn't prove
+   --> ramzip/ctl_no_relink_proof/src/lib.rt:144:5
+    |
+144 |     fn relink(&mut self, i: usize, m: usize)
+    |     ^
+      this-call : ThisCall
+      args : { self : MutValue Store-Value; i : ℕ; m : ℕ; }
+      requires : ⟦in_slots : i < length self.old.slots; in_phys : m ≤ length self.old.phys⟧ where self = args.self, i = args.i, m = args.m
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { i : args.i < (address_space target); m : args.m < (address_space target); }
+      fields_of-self : { slots : vec-Vec-Value ℕ alloc-Global-Value; phys : vec-Vec-Value ℕ alloc-Global-Value; refs : vec-Vec-Value ℕ alloc-Global-Value; is : args.self.old ≡ Store-make-Store fields_of-self.slots fields_of-self.phys fields_of-self.refs; }
+      ranges-fields_of-self : { self-slots-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) fields_of-self.slots; self-phys-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 64)) (λ item. NoFact) fields_of-self.phys; self-refs-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) fields_of-self.refs; }
+      invariant_of-self : Store-invariant-Store-as-written fields_of-self.slots fields_of-self.phys fields_of-self.refs
+      at-old : { result : RefValue ℕ; ensures : { value : ⟦specs.vec.HasAt whole.now index result.now⟧ where whole = { now = fields_of-self.slots; }, index = args.i, result = at-old.result; }; range : at-old.result.now < (address_space target); }
+      borrow-take_ref : { new : vec-Vec-Value ℕ alloc-Global-Value; }
+      take_ref : { result : ⊤; ensures : { value : ⟦refs.new ≡ specs.bump refs.old m⟧ where refs = { old = fields_of-self.refs; new = borrow-take_ref.new; }, m = args.m; }; }
+      ranges-returned-self-refs : { self-refs-facts; }
+      borrow-at_mut : { new : vec-Vec-Value ℕ alloc-Global-Value; }
+      at_mut : { result : MutValue ℕ; ensures : ⟦value : specs.vec.HasAt whole.old index result.old; writes_back : whole.new ≡ specs.vec.set whole.old index result.new⟧ where whole = { old = fields_of-self.slots; new = borrow-at_mut.new; }, index = args.i, result = at_mut.result; range : at_mut.result.old < (address_space target); }
+      end-value : at_mut.result.new ≡ args.m
+      ranges-returned-self-slots : { self-slots-facts; }
+      borrow-drop_ref : { new : vec-Vec-Value ℕ alloc-Global-Value; }
+    goal drop_ref-requires, line 153 : ⟦o ≢ 0 → (o - 1 < length refs.old) × (1 ≤ get_or refs.old (o - 1) 0)⟧ where refs = { old = borrow-take_ref.new; new = borrow-drop_ref.new; }, o = at-old.result.now
+      drop_ref : { result : ⊤; ensures : { value : ⟦refs.new ≡ specs.unbump refs.old o⟧ where refs = { old = borrow-take_ref.new; new = borrow-drop_ref.new; }, o = at-old.result.now; }; }
+      ranges-returned-self-refs-2 : { self-refs-facts; }
+    goal invariant_of-self, line 153 : Store-invariant-Store-as-written borrow-at_mut.new fields_of-self.phys borrow-drop_ref.new
+      -- the invariant of `Store` is ⟦same_len : length refs ≡ length phys; in_range : (j : ℕ) → j < length slots → get_or slots j 0 ≤ length phys; counted : (p : ℕ) → p < length phys → get_or refs p 0 ≡ specs.count (p + 1) slots; small : length slots < 4294967296⟧
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.blockstore.crate.needs use impl-Store-relink-drop_ref-requires-goal
+      pub impl-Store-relink-drop_ref-requires {𝓁} : impl-Store-relink-drop_ref-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      impl-Store-relink-drop_ref-requires known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //ramzip/ctl_no_relink_proof:blockstore failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.781s, Critical Path: 2.61s
+INFO: 2 processes: 6 action cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

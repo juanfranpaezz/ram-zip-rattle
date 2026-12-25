@@ -1,0 +1,78 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //ramzip/store:blockstore (1 packages loaded, 0 targets configured)
+Analyzing: target //ramzip/store:blockstore (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //ramzip/store:blockstore (1 packages loaded, 10 targets configured).
+[7 / 9] Checking the theorem of //ramzip/store:blockstore; 1s linux-sandbox
+INFO: Found 1 target...
+Target //ramzip/store:blockstore up-to-date:
+  bazel-bin/library/core/core.rtb
+  bazel-bin/library/os/os.rtb
+  bazel-bin/library/access/access.rtb
+  bazel-bin/library/global/global.rtb
+  bazel-bin/library/alloc/alloc.rtb
+  bazel-bin/library/heap/heap.rtb
+  bazel-bin/library/std/std.rtb
+  bazel-bin/ramzip/store/blockstore.rtb
+  bazel-bin/library/core/core.rts
+  bazel-bin/library/os/os.rts
+  bazel-bin/library/access/access.rts
+  bazel-bin/library/global/global.rts
+  bazel-bin/library/alloc/alloc.rts
+  bazel-bin/library/heap/heap.rts
+  bazel-bin/library/std/std.rts
+  bazel-bin/ramzip/store/blockstore.rts
+  bazel-bin/library/core/core.rtg
+  bazel-bin/library/os/os.rtg
+  bazel-bin/library/access/access.rtg
+  bazel-bin/library/global/global.rtg
+  bazel-bin/library/alloc/alloc.rtg
+  bazel-bin/library/heap/heap.rtg
+  bazel-bin/library/std/std.rtg
+  bazel-bin/ramzip/store/blockstore.rtg
+  bazel-bin/library/core/core.rto
+  bazel-bin/library/os/os.rto
+  bazel-bin/library/access/access.rto
+  bazel-bin/library/global/global.rto
+  bazel-bin/library/alloc/alloc.rto
+  bazel-bin/library/heap/heap.rto
+  bazel-bin/library/std/std.rto
+  bazel-bin/ramzip/store/blockstore.rto
+  bazel-bin/ramzip/store/blockstore.rti
+  bazel-bin/ramzip/store/blockstore.rtc
+  bazel-bin/library/core/core.tests.theorem
+  bazel-bin/library/core/core.typing
+  bazel-bin/library/os/os.tests.theorem
+  bazel-bin/library/os/os.typing
+  bazel-bin/library/access/access.tests.theorem
+  bazel-bin/library/access/access.typing
+  bazel-bin/library/global/global.tests.theorem
+  bazel-bin/library/global/global.typing
+  bazel-bin/library/alloc/alloc.tests.theorem
+  bazel-bin/library/alloc/alloc.typing
+  bazel-bin/library/heap/heap.tests.theorem
+  bazel-bin/library/heap/heap.typing
+  bazel-bin/library/std/std.tests.theorem
+  bazel-bin/library/std/std.typing
+  bazel-bin/ramzip/store/blockstore.tests.theorem
+  bazel-bin/ramzip/store/blockstore.typing
+INFO: Elapsed time: 2.696s, Critical Path: 2.52s
+INFO: 7 processes: 2 action cache hit, 1 internal, 6 linux-sandbox.
+INFO: Build completed successfully, 7 total actions
+{
+ "exit": 0,
+ "wall_s": 2.72,
+ "peak_total_mib": 716.4,
+ "steps": {
+  "contracts": {
+   "peak_mib": 421.1,
+   "seen_s": 0.69
+  },
+  "theorem": {
+   "peak_mib": 716.4,
+   "seen_s": 2.35
+  }
+ }
+}

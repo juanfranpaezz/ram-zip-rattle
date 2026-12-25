@@ -1,0 +1,11 @@
+    Finished `release` profile [optimized] target(s) in 0.02s
+     Running tests/fuzz.rs (target/release/build/ctxarena/bcefed8e42785b98/out/fuzz-bcefed8e42785b98)
+
+running 3 tests
+test toon_basic ... ok
+test shared_prefix_is_stored_once ... ok
+FUZZ_OK politicas=6 semillas=200 ops_totales=3600000 lecturas_comparadas=645834 chequeos_invariantes=37200
+test fuzz_against_model ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.99s
+

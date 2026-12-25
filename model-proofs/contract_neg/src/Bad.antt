@@ -1,0 +1,17 @@
+-- Prueba negativa: aislamiento SIN la hipotesis "t lb' != f" (bug real: reusar un id fisico todavia referenciado).
+-- Esto es FALSO y el verificador lo tiene que rechazar.
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb
+from std.Bool use cond
+from std.Path use ◌≡◌
+from std.Logic use ◌≢◌
+
+abbrev pub upd : {B : Type 0} → (ℕ → B) → ℕ → B → ℕ → B
+upd g k v x = cond (eqb x k) v (g x)
+
+abbrev pub read : {B : Type 0} → (ℕ → ℕ) → (ℕ → B) → ℕ → B
+read t h lb = h (t lb)
+
+pub write-fresh-isolated-BAD : {B : Type 0} (t : ℕ → ℕ) (h : ℕ → B) (lb f : ℕ) (b : B) (lb' : ℕ) →
+  lb' ≢ lb → read (upd t lb f) (upd h f b) lb' ≡ read t h lb'
+write-fresh-isolated-BAD t h lb f b lb' ne = grind_qf

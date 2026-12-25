@@ -1,0 +1,48 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //ramzip/neg_cow:blockstore (1 packages loaded, 0 targets configured)
+Analyzing: target //ramzip/neg_cow:blockstore (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //ramzip/neg_cow:blockstore (1 packages loaded, 10 targets configured).
+ERROR: <RATTLE_TREE>/rattle/ramzip/neg_cow/BUILD.bazel:4:15: Checking the theorem of //ramzip/neg_cow:blockstore failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //ramzip/neg_cow:blockstore) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name blockstore --output bazel-out/k8-fastbuild/bin/ramzip/neg_cow/blockstore.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `find_free` has goals that its tactic doesn't prove
+  --> ramzip/neg_cow/src/lib.rt:49:1
+   |
+49 | fn find_free(refs: &Vec<usize>) -> usize
+   | ^
+    given loop-p : find_free-loop-p → Type κ
+    given loop-p-measure : find_free-loop-p-measure → ℕ
+      -- find_free-loop-p is { this-call : ThisCall; args : { refs : RefValue (vec-Vec-Value ℕ alloc-Global-Value); }; refs : RefValue (vec-Vec-Value ℕ alloc-Global-Value); p : ℕ; p-initial : ℕ; target : Target; }
+      -- find_free-loop-p-measure is { args : { refs : vec-Vec-Value ℕ alloc-Global-Value; }; refs : vec-Vec-Value ℕ alloc-Global-Value; p : ℕ; }
+      this-call : ThisCall
+      args : { refs : RefValue (vec-Vec-Value ℕ alloc-Global-Value); }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { refs-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) args.refs.now; }
+      loop-p : { p : ℕ; invariant : find_free.loop-p { this-call = this-call; args = args; refs = args.refs; p = loop-p.p; p-initial = 0; target = target; }; }
+      ranges-loop-p : { p : loop-p.p < (address_space target); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.refs, result = len.result; }; range : len.result < (address_space target); }
+      loop-p-test : { is : loop-p.p < len.result; }
+      at : { result : RefValue ℕ; ensures : { value : ⟦specs.vec.HasAt whole.now index result.now⟧ where whole = args.refs, index = loop-p.p, result = at.result; }; range : at.result.now < (address_space target); }
+      if-at-ne0 : { is : ¬ (at.result.now ≡ 0); }
+    goal returns-then-at-ne0-clause-found, line 56 : ⟦result < length refs.now → get_or refs.now result 0 ≡ 0⟧ where refs = args.refs, result = loop-p.p
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.blockstore.crate.needs use find_free-returns-then-at-ne0-clause-found-goal
+      pub find_free-returns-then-at-ne0-clause-found {𝓁} : find_free-returns-then-at-ne0-clause-found-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      find_free-returns-then-at-ne0-clause-found known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //ramzip/neg_cow:blockstore failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.985s, Critical Path: 1.83s
+INFO: 2 processes: 6 action cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

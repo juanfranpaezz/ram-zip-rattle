@@ -1,0 +1,20 @@
+diff -ru store/proofs/Lib.antt ctl_no_relink_proof/proofs/Lib.antt
+--- store/proofs/Lib.antt	2026-12-25 10:30:33.818689969 -0300
++++ ctl_no_relink_proof/proofs/Lib.antt	2026-12-25 11:42:05.325113883 -0300
+@@ -2,7 +2,6 @@
+ mod proofs ⦃this_target : ThisTarget⦄ where
+ 
+ pub mod Counts
+-pub mod Relink
+ pub mod Alloc
+ pub mod Loops
+ pub from Rattle.blockstore.crate.proofs.Loops use
+@@ -10,7 +9,6 @@
+ pub from Rattle.blockstore.crate.proofs.Alloc use
+     impl-Store-alloc-returns-then-q-len-clause-holds, impl-Store-alloc-returns-then-q-len-clause-keeps,
+     impl-Store-alloc-invariant_of-self-2, impl-Store-alloc-returns-clause-keeps
+-pub from Rattle.blockstore.crate.proofs.Relink use impl-Store-relink-drop_ref-requires, impl-Store-relink-invariant_of-self
+ 
+ from Rattle.core.specs.Lemmas.Auto use with_elements
+ from Rattle.blockstore.crate.proofs.Counts use count_le, count_pos, count_set, view_set_ne, view_set_same, view_set_zero
+Only in store/proofs: Relink.antt

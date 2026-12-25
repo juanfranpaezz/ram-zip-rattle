@@ -1,0 +1,7 @@
+load("//bazel:rules.bzl", "rattle_library")
+
+# Almacen de bloques con dedup y refcounts, verificado.
+rattle_library(
+    name = "blockstore",
+    deps = ["//library/std"],
+)

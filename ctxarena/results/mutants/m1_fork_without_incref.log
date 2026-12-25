@@ -1,0 +1,42 @@
+   Compiling ctxarena v0.1.0 (<ctxarena>)
+warning: method `incref` is never used
+   --> src/lib.rs:130:8
+    |
+110 | impl Store {
+    | ---------- method in this implementation
+...
+130 |     fn incref(&mut self, id: u32) { self.pool[id as usize].as_mut().unwrap().refs += 1; }
+    |        ^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `ctxarena` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1.92s
+     Running tests/fuzz.rs (<tmp>/target/release/build/ctxarena/bcefed8e42785b98/out/fuzz-bcefed8e42785b98)
+
+running 3 tests
+test toon_basic ... ok
+test fuzz_against_model ... FAILED
+test shared_prefix_is_stored_once ... FAILED
+
+failures:
+
+---- fuzz_against_model stdout ----
+
+thread 'fuzz_against_model' (2342945) panicked at tests/fuzz.rs:52:42:
+invariante seed 1 op 97: largo de bloque 1 inconsistente
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- shared_prefix_is_stored_once stdout ----
+
+thread 'shared_prefix_is_stored_once' (2342946) panicked at tests/fuzz.rs:94:15:
+called `Result::unwrap()` on an `Err` value: "refcount bloque 0: 1 vs 502"
+
+
+failures:
+    fuzz_against_model
+    shared_prefix_is_stored_once
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test fuzz`

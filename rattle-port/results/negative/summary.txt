@@ -1,0 +1,33 @@
+# scripts/negative.sh, 25/12/2026 (RATTLE_TREE at Rattle commit 3237c149)
+control exit=0 expected=0 OK :: unmodified store
+neg_refcount exit=1 expected=1 OK :: take_ref adds 2
+error: `take_ref` has goals that its tactic doesn't prove
+    goal returns, line 71 : ⟦refs.new ≡ specs.bump refs.old m⟧ where refs = args.refs, m = args.m
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+neg_cow exit=1 expected=1 OK :: find_free looks for refs != 0
+error: `find_free` has goals that its tactic doesn't prove
+    goal returns-then-at-ne0-clause-found, line 56 : ⟦result < length refs.now → get_or refs.now result 0 ≡ 0⟧ where refs = args.refs, result = loop-p.p
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+neg_bounds exit=1 expected=1 OK :: read without requires i < len
+error: `impl-Store-read` has goals that its tactic doesn't prove
+    goal at-m-requires, line 114 : ⟦index < length whole.now⟧ where whole = { now = fields_of-self.slots; }, index = args.i
+    goal at-requires, line 115 : ⟦index < length whole.now⟧ where whole = { now = fields_of-self.phys; }, index = at-m.result.now - 1
+    goal returns, line 115 : ⟦result ≡ specs.view self.now i⟧ where self = args.self, i = args.i, result = if-m-eq0.value
+neg_others exit=1 expected=1 OK :: write also clears slot i+1
+error: `impl-Store-write` has goals that its tactic doesn't prove
+    goal overflow_add-i, line 164 : (args.i + 1) < (address_space target)
+    goal returns-clause-others, line 164 : ⟦(j : ℕ) → j ≢ i → specs.view self.new j ≡ specs.view self.old j⟧ where self = args.self, i = args.i
+    if a goal is false, fix the code, its contract or an invariant
+neg_leak_v2 exit=1 expected=1 OK :: relink drops m instead of old
+error: computed as far as they go, the two types first differ where one has `known.args.m` (expected) and the other has `known.at-old.result.now` (found)
+error: on the face `t = 0` this λ's body is `unbump known.borrow-take_ref.new known.at-old.result.now`, but the extension (path) type requires `unbump known.borrow-take_ref.new known.args.m` there
+neg_cow_v2 exit=1 expected=1 OK :: alloc overwrites phys[0]
+error: as printed, the two types first differ where one has `0` (expected), right after `set known.fields_of-self.phys`, and the other has `known.find_free-q.result` (found)
+error: as printed, the two types first differ where one has `0` (expected), right after `set known.fields_of-self.phys`, and the other has `known.find_free-q.result` (found)
+ctl_no_relink_proof exit=1 expected=1 OK :: correct code, relink hand proofs removed
+error: `impl-Store-relink` has goals that its tactic doesn't prove
+    goal drop_ref-requires, line 153 : ⟦o ≢ 0 → (o - 1 < length refs.old) × (1 ≤ get_or refs.old (o - 1) 0)⟧ where refs = { old = borrow-take_ref.new; new = borrow-drop_ref.new; }, o = at-old.result.now
+    goal invariant_of-self, line 153 : Store-invariant-Store-as-written borrow-at_mut.new fields_of-self.phys borrow-drop_ref.new
+    if a goal is false, fix the code, its contract or an invariant

@@ -1,0 +1,59 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //ramzip/neg_others:blockstore (1 packages loaded, 0 targets configured)
+Analyzing: target //ramzip/neg_others:blockstore (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //ramzip/neg_others:blockstore (1 packages loaded, 10 targets configured).
+[7 / 9] Checking the theorem of //ramzip/neg_others:blockstore; 1s linux-sandbox
+ERROR: <RATTLE_TREE>/rattle/ramzip/neg_others/BUILD.bazel:4:15: Checking the theorem of //ramzip/neg_others:blockstore failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //ramzip/neg_others:blockstore) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name blockstore --output bazel-out/k8-fastbuild/bin/ramzip/neg_others/blockstore.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `impl-Store-write` has goals that its tactic doesn't prove
+   --> ramzip/neg_others/src/lib.rt:157:5
+    |
+157 |     pub fn write(&mut self, i: usize, v: u64)
+    |     ^
+      this-call : ThisCall
+      args : { self : MutValue Store-Value; i : ℕ; v : ℕ; }
+      requires : ⟦i < length self.old.slots⟧ where self = args.self, i = args.i
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { i : args.i < (address_space target); v : args.v < (2 ^ 64); }
+      borrow-alloc : { new : Store-Value; }
+      alloc-p : { result : ℕ; ensures : ⟦fits : result < length self.new.phys; room : result < 9223372036854775808; holds : get_or self.new.phys result 0 ≡ v; slots : self.new.slots ≡ self.old.slots; keeps : (j : ℕ) → specs.view self.new j ≡ specs.view self.old j⟧ where self = { old = args.self.old; new = borrow-alloc.new; }, v = args.v, result = alloc-p.result; range : alloc-p.result < (address_space target); }
+      borrow-relink : { new : Store-Value; }
+      relink : { result : ⊤; ensures : ⟦slots : self.new.slots ≡ set self.old.slots i m; phys : self.new.phys ≡ self.old.phys⟧ where self = { old = borrow-alloc.new; new = borrow-relink.new; }, i = args.i, m = alloc-p.result + 1; }
+    goal overflow_add-i, line 164 : (args.i + 1) < (address_space target)
+      fields_of-self : { slots : vec-Vec-Value ℕ alloc-Global-Value; phys : vec-Vec-Value ℕ alloc-Global-Value; refs : vec-Vec-Value ℕ alloc-Global-Value; is : borrow-relink.new ≡ Store-make-Store fields_of-self.slots fields_of-self.phys fields_of-self.refs; }
+      ranges-fields_of-self : { self-slots-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) fields_of-self.slots; self-phys-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 64)) (λ item. NoFact) fields_of-self.phys; self-refs-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) fields_of-self.refs; }
+      invariant_of-self : Store-invariant-Store-as-written fields_of-self.slots fields_of-self.phys fields_of-self.refs
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = fields_of-self.slots; }, result = len.result; }; range : len.result < (address_space target); }
+      if-i-len : { is : (args.i + 1) < len.result; }
+      -- no longer known: if-i-len
+      if-i-len : { branch :
+      | inl way
+        if-i-len : { is : (args.i + 1) < len.result; }
+        relink-then-i-len : { result : ⊤; ensures : ⟦slots : self.new.slots ≡ set self.old.slots i m; phys : self.new.phys ≡ self.old.phys⟧ where self = { old = borrow-relink.new; new = args.self.new; }, i = args.i + 1, m = 0; }
+      | inr way
+        if-i-len : { is : len.result ≤ (args.i + 1); }
+        end-self : args.self.new ≡ borrow-relink.new
+      }
+    goal returns-clause-others, line 164 : ⟦(j : ℕ) → j ≢ i → specs.view self.new j ≡ specs.view self.old j⟧ where self = args.self, i = args.i
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.blockstore.crate.needs use impl-Store-write-overflow_add-i-goal
+      pub impl-Store-write-overflow_add-i {𝓁} : impl-Store-write-overflow_add-i-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      impl-Store-write-overflow_add-i known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //ramzip/neg_others:blockstore failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.820s, Critical Path: 2.67s
+INFO: 2 processes: 6 action cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

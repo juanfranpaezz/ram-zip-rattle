@@ -1,0 +1,12 @@
+diff -ru store/src/lib.rt neg_leak_v2/src/lib.rt
+--- store/src/lib.rt	2026-12-25 11:03:52.465310014 -0300
++++ neg_leak_v2/src/lib.rt	2026-12-25 11:42:01.509134467 -0300
+@@ -150,7 +150,7 @@
+         let old = *at(&self.slots, i);
+         take_ref(&mut self.refs, m);
+         *at_mut(&mut self.slots, i) = m;
+-        drop_ref(&mut self.refs, old);
++        drop_ref(&mut self.refs, m);
+     }
+ 
+     #[total]

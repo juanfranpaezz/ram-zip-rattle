@@ -1,0 +1,206 @@
+//! Almacen de bloques fijos con deduplicacion por contenido, refcounts y copy-on-write.
+//! slots[i] es 0 si el bloque logico i esta vacio, o p+1 si apunta al bloque fisico p.
+//! Un bloque es una palabra de 64 bits; dos logicos con el mismo contenido comparten el fisico.
+//! Nunca se escribe sobre un fisico con referencias: escribir busca un igual o usa uno libre (CoW).
+
+#![targets("x86_64-linux")]
+
+use core::marker::Model;
+use std::vec::{Vec, at, at_mut};
+
+ghost { from native.List use get_or, replicate, set };
+
+#[derive(Drop)]
+pub struct Store {
+    slots: Vec<usize>,
+    phys: Vec<u64>,
+    refs: Vec<usize>,
+    ghost same_len: { length refs ≡ length phys },
+    ghost in_range: { (j : ℕ) → j < length slots → get_or slots j 0 ≤ length phys },
+    ghost counted: { (p : ℕ) → p < length phys → get_or refs p 0 ≡ specs.count (p + 1) slots },
+    ghost small: { length slots < 4294967296 },
+}
+
+impl Model for Store {
+    ghost Value = { specs.State };
+    ghost Store = { λ slots phys refs. specs.state slots phys refs };
+    ghost any = { specs.empty };
+}
+
+/// Algun fisico vivo (con referencias) con ese contenido, o el largo si no hay.
+#[total]
+fn find(phys: &Vec<u64>, refs: &Vec<usize>, v: u64) -> usize
+    requires { length refs.now ≡ length phys.now }
+    ensures bound { result ≤ length phys.now }
+    ensures found { result < length phys.now → get_or phys.now result 0 ≡ v }
+{
+    let mut p = 0;
+    while p < phys.len() {
+        if *at(refs, p) != 0 && *at(phys, p) == v {
+            return p;
+        }
+        p += 1;
+    }
+    p
+}
+
+/// Algun fisico sin referencias, o el largo si no hay.
+#[total]
+fn find_free(refs: &Vec<usize>) -> usize
+    ensures bound { result ≤ length refs.now }
+    ensures found { result < length refs.now → get_or refs.now result 0 ≡ 0 }
+{
+    let mut p = 0;
+    while p < refs.len() {
+        if *at(refs, p) == 0 {
+            return p;
+        }
+        p += 1;
+    }
+    p
+}
+
+/// Suma una referencia al fisico m-1, si m no es 0.
+#[total]
+fn take_ref(refs: &mut Vec<usize>, m: usize)
+    requires { m ≢ 0 → (m - 1 < length refs.old) × (get_or refs.old (m - 1) 0 < 4294967296) }
+    ensures { refs.new ≡ specs.bump refs.old m }
+{
+    if m != 0 {
+        *at_mut(refs, m - 1) += 1;
+    }
+}
+
+/// Resta una referencia al fisico o-1, si o no es 0.
+#[total]
+fn drop_ref(refs: &mut Vec<usize>, o: usize)
+    requires { o ≢ 0 → (o - 1 < length refs.old) × (1 ≤ get_or refs.old (o - 1) 0) }
+    ensures { refs.new ≡ specs.unbump refs.old o }
+{
+    if o != 0 {
+        *at_mut(refs, o - 1) -= 1;
+    }
+}
+
+impl Store {
+    #[total]
+    pub fn new(n: usize) -> Store
+        requires { n < 4294967296 }
+        ensures size { result.slots ≡ replicate n 0 }
+        ensures nothing { result.phys ≡ [] }
+    {
+        Store { slots: std::vec![0; n], phys: Vec::new(), refs: Vec::new() }
+    }
+
+    #[total]
+    pub fn len(&self) -> usize
+        ensures { result ≡ length self.now.slots }
+    {
+        self.slots.len()
+    }
+
+    /// Cuantos bloques fisicos hay reservados (vivos o libres para reusar).
+    #[total]
+    pub fn physical(&self) -> usize
+        ensures { result ≡ length self.now.phys }
+    {
+        self.phys.len()
+    }
+
+    #[total]
+    pub fn read(&self, i: usize) -> u64
+        requires { i < length self.now.slots }
+        ensures { result ≡ specs.view self.now i }
+    {
+        let m = *at(&self.slots, i);
+        if m == 0 { 0 } else { *at(&self.phys, m - 1) }
+    }
+
+    /// Un fisico que guarda v: uno igual (dedup), uno libre, o uno nuevo. No cambia ningun logico.
+    #[total]
+    fn alloc(&mut self, v: u64) -> usize
+        ensures fits { result < length self.new.phys }
+        ensures room { result < 9223372036854775808 }
+        ensures holds { get_or self.new.phys result 0 ≡ v }
+        ensures slots { self.new.slots ≡ self.old.slots }
+        ensures keeps { (j : ℕ) → specs.view self.new j ≡ specs.view self.old j }
+    {
+        let p = find(&self.phys, &self.refs, v);
+        if p < self.phys.len() {
+            return p;
+        }
+        let q = find_free(&self.refs);
+        if q < self.refs.len() {
+            *at_mut(&mut self.phys, q) = v;
+            return q;
+        }
+        self.phys.push(v);
+        self.refs.push(0);
+        self.phys.len() - 1
+    }
+
+    /// Enlaza el logico i con m (0 = vacio, p+1 = fisico p) y ajusta los refcounts.
+    #[total]
+    fn relink(&mut self, i: usize, m: usize)
+        requires in_slots { i < length self.old.slots }
+        requires in_phys { m ≤ length self.old.phys }
+        ensures slots { self.new.slots ≡ set self.old.slots i m }
+        ensures phys { self.new.phys ≡ self.old.phys }
+    {
+        let old = *at(&self.slots, i);
+        take_ref(&mut self.refs, m);
+        *at_mut(&mut self.slots, i) = m;
+        drop_ref(&mut self.refs, old);
+    }
+
+    #[total]
+    pub fn write(&mut self, i: usize, v: u64)
+        requires { i < length self.old.slots }
+        ensures size { length self.new.slots ≡ length self.old.slots }
+        ensures written { specs.view self.new i ≡ v }
+        ensures others { (j : ℕ) → j ≢ i → specs.view self.new j ≡ specs.view self.old j }
+    {
+        let p = self.alloc(v);
+        self.relink(i, p + 1);
+    }
+
+    #[total]
+    pub fn free(&mut self, i: usize)
+        requires { i < length self.old.slots }
+        ensures size { length self.new.slots ≡ length self.old.slots }
+        ensures freed { specs.view self.new i ≡ 0 }
+        ensures others { (j : ℕ) → j ≢ i → specs.view self.new j ≡ specs.view self.old j }
+    {
+        self.relink(i, 0);
+    }
+
+    /// Libera todos los logicos: no queda ningun fisico con referencias.
+    #[total]
+    pub fn free_all(&mut self)
+        ensures size { length self.new.slots ≡ length self.old.slots }
+        ensures empty { (j : ℕ) → specs.view self.new j ≡ 0 }
+        ensures none_live { specs.live self.new.refs ≡ 0 }
+    {
+        let mut i = 0;
+        while i < self.slots.len() {
+            self.relink(i, 0);
+            i += 1;
+        }
+    }
+
+    /// Cuantos fisicos tienen al menos una referencia.
+    #[total]
+    pub fn live(&self) -> usize
+        ensures { result ≡ specs.live self.now.refs }
+    {
+        let mut n = 0;
+        let mut p = 0;
+        while p < self.refs.len() {
+            if *at(&self.refs, p) != 0 {
+                n += 1;
+            }
+            p += 1;
+        }
+        n
+    }
+}

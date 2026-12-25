@@ -1,0 +1,15 @@
+[package]
+name = "ramzip"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+lz4_flex = "0.11"
+zstd = "0.13"
+flate2 = "1"
+blake3 = "1.5"
+fsst-rs = "=0.5.5"
+
+[profile.release]
+opt-level = 3
+debug = false

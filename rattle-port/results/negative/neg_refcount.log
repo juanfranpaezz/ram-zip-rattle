@@ -1,0 +1,52 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //ramzip/neg_refcount:blockstore (1 packages loaded, 0 targets configured)
+Analyzing: target //ramzip/neg_refcount:blockstore (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //ramzip/neg_refcount:blockstore (1 packages loaded, 10 targets configured).
+[7 / 9] Checking the theorem of //ramzip/neg_refcount:blockstore; 1s linux-sandbox
+ERROR: <RATTLE_TREE>/rattle/ramzip/neg_refcount/BUILD.bazel:4:15: Checking the theorem of //ramzip/neg_refcount:blockstore failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //ramzip/neg_refcount:blockstore) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name blockstore --output bazel-out/k8-fastbuild/bin/ramzip/neg_refcount/blockstore.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `take_ref` has goals that its tactic doesn't prove
+  --> ramzip/neg_refcount/src/lib.rt:65:1
+   |
+65 | fn take_ref(refs: &mut Vec<usize>, m: usize)
+   | ^
+      this-call : ThisCall
+      args : { refs : MutValue (vec-Vec-Value ℕ alloc-Global-Value); m : ℕ; }
+      requires : ⟦m ≢ 0 → (m - 1 < length refs.old) × (get_or refs.old (m - 1) 0 < 4294967296)⟧ where refs = args.refs, m = args.m
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { refs-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) args.refs.old; m : args.m < (address_space target); }
+      if-m-ne0 : { is : ¬ (args.m ≡ 0); }
+      at_mut : { result : MutValue ℕ; ensures : ⟦value : specs.vec.HasAt whole.old index result.old; writes_back : whole.new ≡ specs.vec.set whole.old index result.new⟧ where whole = args.refs, index = args.m - 1, result = at_mut.result; range : at_mut.result.old < (address_space target); }
+      -- no longer known: if-m-ne0, at_mut
+      if-m-ne0 : { branch :
+      | inl way
+        if-m-ne0 : { is : ¬ (args.m ≡ 0); }
+        at_mut : { result : MutValue ℕ; ensures : ⟦value : specs.vec.HasAt whole.old index result.old; writes_back : whole.new ≡ specs.vec.set whole.old index result.new⟧ where whole = args.refs, index = args.m - 1, result = at_mut.result; range : at_mut.result.old < (address_space target); }
+        end-value : at_mut.result.new ≡ at_mut.result.old + 2
+      | inr way
+        if-m-ne0 : { is : args.m ≡ 0; }
+        end-refs : args.refs.new ≡ args.refs.old
+      }
+    goal returns, line 71 : ⟦refs.new ≡ specs.bump refs.old m⟧ where refs = args.refs, m = args.m
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.blockstore.crate.needs use take_ref-returns-goal
+      pub take_ref-returns {𝓁} : take_ref-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      take_ref-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //ramzip/neg_refcount:blockstore failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.370s, Critical Path: 2.22s
+INFO: 2 processes: 6 action cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

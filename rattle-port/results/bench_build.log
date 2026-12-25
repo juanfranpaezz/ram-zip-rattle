@@ -1,0 +1,15 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //ramzip/bench:bench (1 packages loaded, 0 targets configured)
+Analyzing: target //ramzip/bench:bench (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //ramzip/bench:bench (2 packages loaded, 13 targets configured).
+INFO: From Running the build step of //ramzip/bench:bench:
+note: this build checks no proof, so no theorem covers it
+INFO: Found 1 target...
+Target //ramzip/bench:bench up-to-date:
+  bazel-bin/ramzip/bench/bench
+INFO: Elapsed time: 0.635s, Critical Path: 0.47s
+INFO: 9 processes: 2 action cache hit, 5 internal, 4 linux-sandbox.
+INFO: Build completed successfully, 9 total actions

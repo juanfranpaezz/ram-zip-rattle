@@ -1,0 +1,9 @@
+src/Bad.antt:17:46: NoProofFound: in `write-fresh-isolated-BAD`: change the statement, or bring in a hypothesis that rules out the values shown
+  `grind_qf`: the goal does not follow as it is posed here, where nothing but the type is known of `B`. The hypotheses hold, and the goal fails, where it asks for `read (upd t lb f) (upd h f b) lb' ≡ read t h lb'`, at `f` = `2`, `lb` = `1`, `compare lb' lb` = `lt`, `eqb lb' lb` = `false`, `compare (upd t lb f lb') f` = `eq`, `eqb (upd t lb f lb') f` = `true`, `lb'` = `0`
+  `B` is not in scope here, so what is shown does not paste back as it stands; if its clause passes it over on the left, as `_` or an implicit argument, name it there first: `{name = …}`
+  (to paste this, add: from Prim.Native.Nat use compare, eq, lt; from std.Bool use false, true)
+src/Bad.antt: 2 declaration(s) admitted, 1 rejected, 0 with holes
+src/Lib.antt: 0 declaration(s) admitted, 0 rejected, 0 with holes
+antt-project.json: library `ramzipneg`: 2 module(s) (1 with errors), 2 declaration(s) admitted, 1 not, with 10 module(s) of its dependencies (10 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 16 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 2 module(s), 1 with errors, 2 declaration(s) admitted, 1 not, in 0.36 s
+exit=1
