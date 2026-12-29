@@ -17,7 +17,7 @@ fn payload(r: &mut Rng) -> Vec<u8> {
 }
 
 fn run(pol: Policy, seed: u64, ops: usize) -> (usize, usize) {
-    let mut r = Rng(seed * 0x9E3779B97F4A7C15 | 1);
+    let mut r = Rng(seed.wrapping_mul(0x9E3779B97F4A7C15) | 1);
     let mut a = Arena::new(pol.clone()).unwrap();
     let mut m: HashMap<u64, Vec<u8>> = HashMap::new();
     let mut pre: Vec<(u64, Vec<u8>)> = Vec::new();
